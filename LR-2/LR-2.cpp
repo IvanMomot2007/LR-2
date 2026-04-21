@@ -245,11 +245,10 @@ public:
         SparseMatrix result(rows, columns);
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < columns; j++) {
-                int sum = (*this)(i, j) + other(i, j);
-                if (sum != 0)
-                    result(i, j) = sum;
+                result(i, j) = (*this)(i, j) + other(i, j);
             }
         }
+        result.Optimize();
         return result;
     }
 
@@ -265,6 +264,7 @@ public:
             result(current->row, current->column) = current->value * scalar;
             current = current->next;
         }
+        result.Optimize();
         return result;
     }
 
@@ -283,10 +283,10 @@ public:
                 for (int k = 0; k < columns; k++) {
                     sum += (*this)(i, k) * other(k, j);
                 }
-                if (sum != 0)
-                    result(i, j) = sum;
+                result(i, j) = sum;
             }
         }
+        result.Optimize();
         return result;
     }
 
@@ -297,8 +297,12 @@ public:
             result(current->column, current->row) = current->value;
             current = current->next;
         }
+        result.Optimize();
         return result;
     }
+
+    friend ostream& operator<<(ostream& os, const SparseMatrix& matrix);
+    friend istream& operator>>(istream& is, SparseMatrix& matrix);
 
     void Optimize() {
         CleanZeros();
@@ -306,14 +310,14 @@ public:
 };
 
 ostream& operator<<(ostream& os, const SparseMatrix& matrix) {
-    if (matrix.getRows() == 0 || matrix.getCols() == 0) {
+    if (matrix.rows == 0 || matrix.columns == 0) {
         os << "Порожня матриця" << endl;
         return os;
     }
 
-    for (int i = 0; i < matrix.getRows(); i++)
+    for (int i = 0; i < matrix.rows; i++)
     {
-        for (int j = 0; j < matrix.getCols(); j++)
+        for (int j = 0; j < matrix.columns; j++)
         {
             os << matrix(i, j) << "\t";
         }
@@ -324,26 +328,22 @@ ostream& operator<<(ostream& os, const SparseMatrix& matrix) {
 
 istream& operator>>(istream& is, SparseMatrix& matrix) {
     int r, c;
-    cout << "Введіть кількість рядків: ";
-    is >> r;
-    cout << "Введіть кількість стовпців: ";
-    is >> c;
+    is >> r >> c;
     if (r <= 0 || c <= 0) {
         abort();
-        return is;
     }
     matrix = SparseMatrix(r, c);
-    cout << "Введіть елементи матриці (ряд за рядком):" << endl;
+
     for (int i = 0; i < r; i++)
     {
         for (int j = 0; j < c; j++)
         {
             int value;
             is >> value;
-            if (value != 0)
-                matrix(i, j) = value;
+            matrix(i, j) = value;
         }
     }
+    matrix.Optimize();
     return is;
 }
 
@@ -373,6 +373,8 @@ int main()
     cout << "Згенеровано матрицю розміром " << randRows << "x" << randCols << ":\n";
     cout << matrix1 << endl;
 
+    cout << "\n\nВведіть розміри (рядки та стовпці), а потім одразу всі елементи Матриці 2:\n";
+    cout << "Наприклад: 2 2\n1 2\n3 4\n";
     SparseMatrix matrix2;
     cin >> matrix2;
     cout << "\n\nМатриця 2:" << endl;
